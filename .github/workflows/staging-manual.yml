@@ -1,0 +1,16 @@
+name: staging-manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type staging to confirm this is an owner-approved private staging check. This workflow does not deploy.
+        required: true
+
+jobs:
+  checklist:
+    if: ${{ github.event.inputs.confirm == 'staging' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Private staging remains a manual Railway deploy after owner approval. This workflow creates no infrastructure."
