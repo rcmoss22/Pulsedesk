@@ -47,7 +47,9 @@ These accounts work only in local demo mode. They are not production secrets.
 
 ## Live capabilities
 
-RSS, YouTube discovery and OpenAI structured output stay disabled until the owner supplies configuration. Paid calls, auto-publish and external posting default to off. See `docs/CONNECTORS.md` and `docs/GROWTH.md`.
+RSS, YouTube discovery and OpenAI structured output stay disabled until the owner supplies configuration. Paid calls, auto-publish and external posting default to off. See `docs/CONNECTORS.md`, `docs/GROWTH.md`, `RAILWAY_SETUP.md` and `LAUNCH_CHECKLIST.md`.
+
+This repository is not a live or revenue-generating business.
 
 ## Checks
 
@@ -57,4 +59,5 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm test:e2e
+pnpm acceptance
 ```

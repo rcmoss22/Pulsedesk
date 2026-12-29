@@ -1,6 +1,15 @@
 import { editorSchema, researcherSchema } from "@pulsedesk/core";
 import { z } from "zod";
 
+export const ALLOWED_OPENAI_MODELS = new Set([
+  "gpt-6.3-astra",
+  "gpt-6.2-sol",
+  "gpt-6.1-terra",
+  "gpt-6-luna",
+  "gpt-4o-mini",
+  "gpt-4o-2024-08-06",
+]);
+
 export type Capability = "supported" | "unsupported";
 
 export type AdapterResult<T> = {
@@ -52,7 +61,29 @@ function attrOf(block: string, tag: string, attr: string): string {
   return match?.[1] ?? "";
 }
 
+const BLOCKED_FEED_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "::1", "metadata.google.internal"]);
+
+export function assertAuthorisedFeedUrl(raw: string): URL {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new Error("Feed URL is not a valid URL.");
+  }
+  if (parsed.protocol !== "https:") throw new Error("Authorised feeds must use HTTPS.");
+  if (parsed.username || parsed.password) throw new Error("Feed URLs must not contain credentials.");
+  const host = parsed.hostname.toLowerCase();
+  if (BLOCKED_FEED_HOSTS.has(host) || host.endsWith(".local") || host.endsWith(".internal")) {
+    throw new Error("Feed host is not allowed.");
+  }
+  if (/^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(host)) {
+    throw new Error("Private feed hosts are not allowed.");
+  }
+  return parsed;
+}
+
 export async function fetchRss(url: string, cache: { etag?: string; lastModified?: string }) {
+  assertAuthorisedFeedUrl(url);
   const headers: Record<string, string> = { accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" };
   if (cache.etag) headers["if-none-match"] = cache.etag;
   if (cache.lastModified) headers["if-modified-since"] = cache.lastModified;
@@ -98,6 +129,7 @@ export async function discoverYoutube(query: string, apiKey: string | undefined,
   url.searchParams.set("type", "video");
   url.searchParams.set("q", query);
   url.searchParams.set("maxResults", "5");
+  url.searchParams.set("safeSearch", "strict");
   url.searchParams.set("key", apiKey);
   const response = await fetch(url);
   if (!response.ok) throw new Error(`YouTube search failed with ${response.status}`);
@@ -130,6 +162,9 @@ export async function structuredComplete(input: {
         : "Structured AI is disabled because the key is missing or paid calls are off.",
       output: null,
     };
+  }
+  if (!ALLOWED_OPENAI_MODELS.has(input.model)) {
+    throw new Error(`OPENAI_MODEL ${input.model} is not on the verified allowlist.`);
   }
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",

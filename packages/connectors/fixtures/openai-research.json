@@ -1,0 +1,13 @@
+{
+  "summary": "The fixture note describes a labelling change and leaves measurements uncertain.",
+  "claims": [
+    {
+      "text": "The fixture note says some USB-C chargers print a wattage range.",
+      "evidenceIds": ["fixture-usb-1"],
+      "confidence": 0.6,
+      "conflicts": []
+    }
+  ],
+  "unknowns": ["No independent measurement is in the fixture."],
+  "riskFlags": []
+}

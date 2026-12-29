@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
-    "start": "next start --port 3000",
+    "start": "next start --hostname 0.0.0.0 --port ${PORT:-3000}",
     "lint": "next lint",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --passWithNoTests",
@@ -17,6 +17,7 @@
     "@pulsedesk/db": "workspace:*",
     "@pulsedesk/growth": "workspace:*",
     "@pulsedesk/media": "workspace:*",
+    "@pulsedesk/storage": "workspace:*",
     "next": "15.5.31",
     "react": "19.2.9",
     "react-dom": "19.2.9",
@@ -39,6 +40,6 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "vitest": "3.2.4"
+    "vitest": "3.2.6"
   }
 }

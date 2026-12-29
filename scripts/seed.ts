@@ -17,6 +17,17 @@ const mediaRoot = path.resolve(process.cwd(), "data/media");
 async function storeObject(key: string, file: string, contentType: string) {
   const endpoint = process.env.S3_ENDPOINT;
   if (!endpoint) return;
+  try {
+    await storeObjectOrThrow(key, file, contentType);
+  } catch (error) {
+    if (process.env.DEMO_MODE === "false") throw error;
+    console.warn(`Local demo kept ${key} on disk because object storage upload failed.`);
+  }
+}
+
+async function storeObjectOrThrow(key: string, file: string, contentType: string) {
+  const endpoint = process.env.S3_ENDPOINT;
+  if (!endpoint) return;
   const client = new S3Client({
     region: process.env.S3_REGION ?? "us-east-1",
     endpoint,
@@ -36,6 +47,9 @@ async function storeObject(key: string, file: string, contentType: string) {
 }
 
 async function main() {
+  if (process.env.DEMO_MODE === "false" || (process.env.PULSEDESK_MODE && process.env.PULSEDESK_MODE !== "local_demo")) {
+    throw new Error("Demo seeding is refused outside local demo mode.");
+  }
   await mkdir(mediaRoot, { recursive: true });
   await prisma.creativeClaim.deleteMany();
   await prisma.creativeAsset.deleteMany();
@@ -256,6 +270,7 @@ async function main() {
     const rendered = await renderVertical({ slug: story.slug, commercial: story.commercial, scenes: story.scenes }, mediaRoot);
     await storeObject(`${story.slug}.mp4`, rendered.mp4, "video/mp4");
     await storeObject(`${story.slug}.jpg`, rendered.poster, "image/jpeg");
+    await storeObject(`${story.slug}.vtt`, rendered.vtt, "text/vtt");
     const contentHash = createHash("sha256").update(story.transcript).digest("hex");
     const creative = await prisma.creative.create({
       data: {
@@ -322,6 +337,8 @@ async function main() {
       startsAt: new Date("2026-12-01T00:00:00.000Z"),
       endsAt: new Date("2027-01-31T00:00:00.000Z"),
       disclosure: "Commission may be earned on a qualifying purchase.",
+      status: "approved",
+      approvedAt: new Date("2026-12-01T00:00:00.000Z"),
     },
   });
   await prisma.link.create({ data: { randomCode: "kettle01", offerId: offer.id, creativeVersion: 1, channel: "site" } });

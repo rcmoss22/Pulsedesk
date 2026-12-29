@@ -12,7 +12,7 @@ export default async function PartnersPage() {
           <h2>{partner.name}</h2>
           <p>Approved host {partner.host}</p>
           {partner.offers.map((offer) => (
-            <p key={offer.id}>{offer.terms} · {offer.region} · {offer.startsAt.toISOString().slice(0, 10)} to {offer.endsAt.toISOString().slice(0, 10)} · {offer.disclosure}</p>
+            <p key={offer.id}>{offer.status} · {offer.terms} · {offer.region} · {offer.startsAt.toISOString().slice(0, 10)} to {offer.endsAt.toISOString().slice(0, 10)} · {offer.disclosure}</p>
           ))}
         </article>
       ))}

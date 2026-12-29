@@ -8,7 +8,7 @@ export async function GET(request: Request, context: { params: Promise<{ code: s
     return new NextResponse("This link does not accept a target parameter.", { status: 400 });
   }
   const link = await prisma.link.findUnique({ where: { randomCode: code }, include: { offer: true } });
-  if (!link || link.disabledAt || link.offer.endsAt.getTime() < Date.now()) {
+  if (!link || link.disabledAt || link.offer.endsAt.getTime() < Date.now() || link.offer.status !== "approved") {
     return new NextResponse("This offer is unavailable. Return to the story for the current reporting.", { status: 410 });
   }
   const checked = validateDestination(link.offer.destination, link.offer.allowedHost);

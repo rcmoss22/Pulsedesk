@@ -16,6 +16,9 @@
 - Docker Compose describes PostgreSQL, Redis, MinIO, web and worker. This build environment has no Docker daemon, so bootstrap starts the same services from local packages and a MinIO binary when Docker is unavailable.
 - The current MinIO download is AIStor and refused S3 operations without a license. This build did not buy a license. Local object storage uses the last community GitHub binary, `RELEASE.2025-09-07T16-13-09Z`. Compose references that community release tag.
 - Rendered media is written to private object storage and also mirrored under a server media root so the watch page can play the file without exposing bucket credentials.
+- Production web and worker images use Node 22. The web process binds `0.0.0.0` and `PORT`. Migrations run with `scripts/migrate.sh` and never seed.
+- Outside local demo, the website reads approved media from S3-compatible storage so playback does not depend on the worker disk.
+- Owner password sign-in is the staging path until an identity provider with MFA is connected. Demo accounts stay local-only.
 
 ## Demo and live mode
 

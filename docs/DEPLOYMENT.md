@@ -1,6 +1,6 @@
 # Deployment and rollback
 
-This build is for local demo use. Do not deploy it publicly without owner authorisation.
+This build is for local demo use. Do not deploy it publicly without owner authorisation. The production notes also live in `DEPLOYMENT.md`, `RAILWAY_SETUP.md` and `OPERATIONS.md`.
 
 ## Local
 

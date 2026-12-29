@@ -305,6 +305,8 @@ model Offer {
   startsAt     DateTime
   endsAt       DateTime
   disclosure   String
+  status       String    @default("draft")
+  approvedAt   DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   links        Link[]

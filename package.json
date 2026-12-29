@@ -13,7 +13,14 @@
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
-    "test:e2e": "pnpm --filter @pulsedesk/web test:e2e"
+    "test:e2e": "pnpm --filter @pulsedesk/web test:e2e",
+    "migrate": "bash scripts/migrate.sh",
+    "build:web": "pnpm --filter @pulsedesk/web build",
+    "build:worker": "pnpm --filter @pulsedesk/worker typecheck",
+    "start:web": "pnpm --filter @pulsedesk/web start",
+    "start:worker": "pnpm --filter @pulsedesk/worker start",
+    "acceptance": "pnpm exec tsx scripts/acceptance.ts",
+    "scan:secrets": "bash scripts/scan-secrets.sh"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1198.0"

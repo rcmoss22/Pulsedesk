@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Fixture technology notes</title>
+    <link>https://fixtures.pulsedesk.local/</link>
+    <description>Recorded fixture. Not a live feed.</description>
+    <item>
+      <title>USB-C wattage labels now show a range</title>
+      <link>https://fixtures.pulsedesk.local/usb-c-wattage-label</link>
+      <guid>fixture-usb-1</guid>
+      <pubDate>Tue, 29 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A recorded note says some chargers print a wattage range. This is fixture evidence.</description>
+    </item>
+  </channel>
+</rss>

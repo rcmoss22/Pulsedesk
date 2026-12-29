@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, cursor/pulsedesk-spec-0e9c]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pulsedesk
+          POSTGRES_PASSWORD: pulsedesk-local
+          POSTGRES_DB: pulsedesk
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pulsedesk -d pulsedesk"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://pulsedesk:pulsedesk-local@127.0.0.1:5432/pulsedesk
+      REDIS_URL: redis://127.0.0.1:6379
+      DEMO_MODE: "true"
+      PULSEDESK_MODE: local_demo
+      APP_ORIGIN: http://127.0.0.1:3000
+      SESSION_SECRET: replace-with-a-long-local-demo-secret
+      MEDIA_ROOT: data/media
+      PAID_CALLS_ENABLED: "false"
+      DAILY_BUDGET_GBP: "0"
+      AUTO_PUBLISH: "false"
+      EXTERNAL_POSTING_ENABLED: "false"
+      FIXTURE_PIPELINE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install FFmpeg and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+      - run: pnpm install --frozen-lockfile
+      - run: bash scripts/scan-secrets.sh
+      - run: pnpm --filter @pulsedesk/db generate
+      - run: bash scripts/migrate.sh
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @pulsedesk/web build
+      - run: pnpm audit --audit-level=high
+        continue-on-error: true

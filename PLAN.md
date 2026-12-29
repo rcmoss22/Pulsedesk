@@ -43,3 +43,12 @@ Working name only. Sections 10–16 are part of the first working slice, not a l
 - [x] Real MP4 decode at 1080×1920 H.264
 - [x] Desktop home and 360px watch page
 - [x] PROGRESS.md records commands, results, blockers and the next task
+
+## Production completion still blocked on the owner
+
+- [x] Production Dockerfiles, migrate-only deploy step, worker jobs, object storage serving, CI without auto-deploy
+- [ ] Private Railway staging after owner approval
+- [ ] Live RSS, YouTube and OpenAI calls after credentials and spend permission
+- [ ] MFA identity provider
+- [ ] Verified merchant settlement
+- [ ] Public launch
