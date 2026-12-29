@@ -1,0 +1,542 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  owner
+  editor
+  analyst
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditEvent {
+  id                 String   @id @default(uuid())
+  actor              String
+  action             String
+  subject            String
+  beforeAfterRedacted String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Connector {
+  id              String    @id @default(uuid())
+  platform        String
+  scope           String
+  region          String
+  secretRef       String?
+  status          String
+  cursor          String?
+  lastSuccess     DateTime?
+  nextAllowedAt   DateTime?
+  quota           String?
+  termsReviewedAt DateTime?
+  simulated       Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  signals         Signal[]
+}
+
+model Signal {
+  id               String     @id @default(uuid())
+  connectorId      String
+  connector        Connector  @relation(fields: [connectorId], references: [id])
+  externalId       String
+  canonicalUrl     String
+  publishedAt      DateTime
+  observedAt       DateTime
+  language         String
+  region           String
+  permittedExcerpt String
+  retentionUntil   DateTime
+  provenance       String
+  deletedAt        DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  snapshots        Snapshot[]
+  topics           TopicSignal[]
+
+  @@unique([connectorId, externalId])
+}
+
+model Snapshot {
+  id              String   @id @default(uuid())
+  signalId        String
+  signal          Signal   @relation(fields: [signalId], references: [id])
+  bucket          DateTime
+  views           Int?
+  likes           Int?
+  comments        Int?
+  shares          Int?
+  mentions        Int?
+  samplingMethod  String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([signalId, bucket])
+  @@index([signalId, bucket])
+}
+
+model Topic {
+  id          String          @id @default(uuid())
+  slug        String          @unique
+  name        String
+  aliases     String[]
+  category    String
+  region      String
+  mergedInto  String?
+  risk        String
+  pattern     String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  signals     TopicSignal[]
+  scores      ScoreSnapshot[]
+  reactions   ReactionWindow[]
+  creatives   Creative[]
+}
+
+model TopicSignal {
+  id        String   @id @default(uuid())
+  topicId   String
+  signalId  String
+  topic     Topic    @relation(fields: [topicId], references: [id])
+  signal    Signal   @relation(fields: [signalId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([topicId, signalId])
+}
+
+model ScoreSnapshot {
+  id             String   @id @default(uuid())
+  topicId        String
+  topic          Topic    @relation(fields: [topicId], references: [id])
+  observedAt     DateTime
+  featureValues  Json
+  coverage       Json
+  score          Float?
+  scoringVersion String
+  rationale      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([topicId, observedAt])
+}
+
+model ReactionWindow {
+  id           String   @id @default(uuid())
+  topicId      String
+  topic        Topic    @relation(fields: [topicId], references: [id])
+  window       String
+  sampleSize   Int
+  stanceCounts Json
+  themes       Json
+  confidence   String
+  limitations  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Evidence {
+  id               String   @id @default(uuid())
+  url              String
+  publisher        String
+  fetchedAt        DateTime
+  expiresAt        DateTime
+  permittedSummary String
+  independentOrigin String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Claim {
+  id          String   @id @default(uuid())
+  text        String
+  evidenceIds String[]
+  reviewState String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  creatives   CreativeClaim[]
+}
+
+model Creative {
+  id            String   @id @default(uuid())
+  topicId       String
+  topic         Topic    @relation(fields: [topicId], references: [id])
+  slug          String   @unique
+  type          String
+  status        String
+  version       Int
+  scriptJson    Json
+  contentHash   String
+  policyVersion String
+  commercial    Boolean  @default(false)
+  headline      String
+  summary       String
+  transcript    String
+  whatChanged   String
+  whyItMatters  String
+  publishedAt   DateTime?
+  durationSec   Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  claims        CreativeClaim[]
+  assets        CreativeAsset[]
+  renders       Render[]
+  approvals     Approval[]
+  publications  Publication[]
+}
+
+model CreativeClaim {
+  creativeId String
+  claimId    String
+  creative   Creative @relation(fields: [creativeId], references: [id])
+  claim      Claim    @relation(fields: [claimId], references: [id])
+
+  @@id([creativeId, claimId])
+}
+
+model Asset {
+  id            String   @id @default(uuid())
+  storageKey    String
+  checksum      String
+  owner         String
+  licence       String
+  permittedUses String
+  expiry        DateTime?
+  attribution   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  creatives     CreativeAsset[]
+}
+
+model CreativeAsset {
+  creativeId String
+  assetId    String
+  creative   Creative @relation(fields: [creativeId], references: [id])
+  asset      Asset    @relation(fields: [assetId], references: [id])
+
+  @@id([creativeId, assetId])
+}
+
+model Render {
+  id              String   @id @default(uuid())
+  creativeId      String
+  creative        Creative @relation(fields: [creativeId], references: [id])
+  creativeVersion Int
+  format          String
+  outputKey       String
+  posterKey       String
+  captionsKey     String
+  duration        Float
+  validation      Json
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Approval {
+  id              String   @id @default(uuid())
+  creativeId      String
+  creative        Creative @relation(fields: [creativeId], references: [id])
+  versionHash     String
+  reviewer        String
+  channels        String[]
+  destinationHash String
+  expiresAt       DateTime
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Publication {
+  id             String   @id @default(uuid())
+  creativeId     String
+  creative       Creative @relation(fields: [creativeId], references: [id])
+  channel        String
+  scheduledAt    DateTime?
+  externalId     String?
+  state          String
+  idempotencyKey String   @unique
+  lastError      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Partner {
+  id        String   @id @default(uuid())
+  name      String
+  host      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  offers    Offer[]
+}
+
+model Offer {
+  id           String    @id @default(uuid())
+  partnerId    String
+  partner      Partner   @relation(fields: [partnerId], references: [id])
+  destination  String
+  allowedHost  String
+  terms        String
+  region       String
+  startsAt     DateTime
+  endsAt       DateTime
+  disclosure   String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  links        Link[]
+}
+
+model Link {
+  id               String    @id @default(uuid())
+  randomCode       String    @unique
+  offerId          String
+  offer            Offer     @relation(fields: [offerId], references: [id])
+  creativeVersion  Int
+  channel          String
+  disabledAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Event {
+  id                    String   @id @default(uuid())
+  eventId               String   @unique
+  kind                  String
+  occurredAt            DateTime
+  creative              String?
+  channel               String?
+  consentState          String
+  anonymousCampaignCode String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model FinancialEntry {
+  id          String   @id @default(uuid())
+  provider    String
+  externalId  String
+  amountMinor Int
+  currency    String
+  status      String
+  kind        String
+  occurredAt  DateTime
+  route       String
+  simulated   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([provider, externalId])
+}
+
+model CostReservation {
+  id          String   @id @default(uuid())
+  provider    String
+  amountMinor Int
+  currency    String
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model JobRun {
+  id        String   @id @default(uuid())
+  name      String
+  jobKey    String   @unique
+  state     String
+  detail    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Outbox {
+  id          String    @id @default(uuid())
+  topic       String
+  payload     Json
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model PolicyDecision {
+  id         String   @id @default(uuid())
+  subject    String
+  decision   String
+  reasons    String[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Correction {
+  id         String   @id @default(uuid())
+  creativeId String
+  note       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Takedown {
+  id         String   @id @default(uuid())
+  subject    String
+  state      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model SearchSnapshot {
+  id          String   @id @default(uuid())
+  query       String
+  market      String
+  device      String
+  page        String
+  source      String
+  observedOn  DateTime
+  impressions Int?
+  clicks      Int?
+  rank        Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([source, query, page, device, observedOn])
+}
+
+model IntentCluster {
+  id         String   @id @default(uuid())
+  name       String
+  intent     String
+  primaryUrl String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model PageAudit {
+  id        String   @id @default(uuid())
+  url       String
+  issue     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ChannelProfile {
+  id          String   @id @default(uuid())
+  channel     String   @unique
+  version     Int
+  linkSupport String
+  exportOnly  Boolean
+  docsUrl     String
+  checkedOn   DateTime
+  notes       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Campaign {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  placements Placement[]
+}
+
+model Placement {
+  id          String   @id @default(uuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id])
+  creativeSlug String
+  channel     String
+  route       String
+  landingPath String
+  offerCode   String?
+  variant     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model OfferSnapshot {
+  id          String   @id @default(uuid())
+  offerId     String
+  priceMinor  Int?
+  currency    String
+  stock       String
+  checkedAt   DateTime
+  ttlHours    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ConsentPolicyVersion {
+  id        String   @id @default(uuid())
+  version   String   @unique
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Experiment {
+  id          String   @id @default(uuid())
+  name        String
+  variable    String
+  outcome     String
+  sampleTarget Int
+  status      String
+  causal      Boolean
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GrowthDecision {
+  id           String   @id @default(uuid())
+  inputSnapshot Json
+  dataWindow   String
+  modelRevision String
+  expectedLowMinor Int?
+  expectedHighMinor Int?
+  confidence   String
+  explanation  String
+  expiresAt    DateTime
+  outcome      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Setting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ImportBatch {
+  id         String   @id @default(uuid())
+  provider   String
+  externalId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([provider, externalId])
+}

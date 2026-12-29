@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f6f1e8;
+  --ink: #1c1915;
+  --muted: #5c564e;
+  --line: #ddd4c6;
+  --card: #fffdf9;
+  --accent: #8a3b12;
+  --banner: #f3d7a1;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+body { font-family: Georgia, "Iowan Old Style", serif; }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 3px solid #1c1915; outline-offset: 2px; }
+
+.banner {
+  background: var(--banner);
+  color: #3d2a12;
+  padding: 0.7rem 1rem;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+.shell { width: min(1080px, calc(100% - 2rem)); margin: 0 auto; }
+.mast {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+  font-family: "Segoe UI", sans-serif;
+}
+.mast nav { display: flex; gap: 0.9rem; flex-wrap: wrap; }
+.brand { font-weight: 700; text-decoration: none; color: var(--ink); font-size: 1.2rem; }
+.hero, .card, .panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem;
+}
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.meta, .muted, footer, label, table { font-family: "Segoe UI", sans-serif; }
+.muted { color: var(--muted); }
+.ad-label {
+  display: inline-block;
+  background: #1c1915;
+  color: white;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+.watch-player { width: min(360px, 100%); background: #111; border-radius: 12px; }
+.console { font-family: "Segoe UI", sans-serif; background: #f4f6f8; color: #18202a; min-height: 100vh; }
+.console table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.console th, .console td { text-align: left; padding: 0.45rem 0.4rem; border-bottom: 1px solid #d5dde6; }
+.console th { font-size: 0.8rem; color: #52606d; }
+.cookie {
+  position: sticky;
+  bottom: 0;
+  background: #fffdf9;
+  border-top: 1px solid var(--line);
+  padding: 1rem;
+  font-family: "Segoe UI", sans-serif;
+}
+.cookie-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.cookie button, .btn {
+  border: 1px solid #1c1915;
+  background: white;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ad-slot { min-height: 90px; border: 1px dashed var(--line); margin: 1rem 0; }
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "pulsedesk",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "bootstrap": "bash scripts/bootstrap.sh",
+    "reset": "bash scripts/reset.sh",
+    "dev": "pnpm --filter @pulsedesk/web dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:e2e": "pnpm --filter @pulsedesk/web test:e2e"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1198.0"
+  },
+  "devDependencies": {
+    "tsx": "4.23.18"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["@prisma/client", "@prisma/engines", "prisma", "esbuild", "msgpackr-extract"]
+  }
+}

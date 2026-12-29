@@ -1,0 +1,26 @@
+{
+  "name": "@pulsedesk/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "start": "tsx src/index.ts",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@pulsedesk/core": "workspace:*",
+    "@pulsedesk/db": "workspace:*",
+    "@pulsedesk/media": "workspace:*",
+    "bullmq": "6.9.7",
+    "ioredis": "6.2.0"
+  },
+  "devDependencies": {
+    "tsx": "4.23.18",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4",
+    "@types/node": "22.19.1"
+  }
+}
